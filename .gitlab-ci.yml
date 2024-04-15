@@ -150,7 +150,7 @@ analyze_sonar:
     paths:
       - .sonar/cache
   script:
-    - sonar-scanner
+    - sonar-scanner -X
   # rules:
   #   # SonarQube CommunityEdition only supports analyzing a single branch.
   #   # So only run on master.
