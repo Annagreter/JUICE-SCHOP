@@ -3,6 +3,7 @@ stages:
   - test
   - scan
   - build
+  - analyze
 
 variables:
   DOCKER_IMAGE: youbaddi/demo-app
@@ -132,3 +133,27 @@ gitleaks:
 #   script:
 #     - docker build -t $DOCKER_IMAGE:$DOCKER_TAG .
 #     - docker push $DOCKER_IMAGE:$DOCKER_TAG
+
+analyze:sonar:
+  stage: analyze
+  image:
+    name: sonarsource/sonar-scanner-cli:4.5
+    entrypoint: [""]
+  variables:
+    # Defines the location of the analysis task cache
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    # Shallow cloning needs to be disabled.
+    # See https://docs.sonarqube.org/latest/analysis/gitlab-cicd/.
+    GIT_DEPTH: 0
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .sonar/cache
+  script:
+    - sonar-scanner
+  rules:
+    # SonarQube CommunityEdition only supports analyzing a single branch.
+    # So only run on master.
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: on_success
+    - when: never
