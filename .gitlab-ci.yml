@@ -40,7 +40,10 @@ njsscan:
     - pip3 install njsscan
     - pip3 freeze
   script:    
-    - njsscan --exit-warning  .
+    - njsscan --exit-warning  . --sarif -o njsscan.sarif
+  artifacts:
+    paths:
+      - njsscan.sarif
   allow_failure: true
 
 
@@ -50,7 +53,10 @@ semgrep:
   variables:
     SEMGREP_RULES: p/javascript
   script:
-    - semgrep ci
+    - semgrep ci --json -o semgrep.json
+  artifacts:
+    paths:
+      - semgrep.json
   allow_failure: true
 
 # make_cache:
