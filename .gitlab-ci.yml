@@ -9,3 +9,19 @@ yarn_test:
   script:
     - yarn install
     - yarn test
+
+
+build_image:
+  stage: build
+  image: docker:24
+  services:
+    - docker: 24-dind
+
+  variables:
+    - DOCKER_PASS: Baddiroot@123456
+    - DOCKER_USER: youbaddi
+  before-script:
+    - echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+  script:
+    - docker build -t youbaddi/demo-app:juice-shop-1.1
+    - docker push youbaddi/demo-app:juice-shop-1.1
