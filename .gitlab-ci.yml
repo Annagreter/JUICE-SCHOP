@@ -151,9 +151,9 @@ analyze_sonar:
       - .sonar/cache
   script:
     - sonar-scanner
-  rules:
-    # SonarQube CommunityEdition only supports analyzing a single branch.
-    # So only run on master.
-    - if: '$CI_COMMIT_BRANCH == "master"'
-      when: on_success
-    - when: never
+  # rules:
+  #   # SonarQube CommunityEdition only supports analyzing a single branch.
+  #   # So only run on master.
+  #   - if: '$CI_COMMIT_BRANCH == "master"'
+  #     when: on_success
+  #   - when: never
