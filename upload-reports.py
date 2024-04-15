@@ -12,7 +12,7 @@ elif file_name == 'njsscan.sarif':
 elif file_name == 'semgrep.json':
    scan_type = 'Gitleaks Scan'
 
-url = 'https://demo.defectdojo.org/api/v2/users/'
+url = 'https://demo.defectdojo.org/api/v2/import-scan/'
 headers = {'content-type': 'application/json',
            'Authorization': 'Token 7592d4075cedb68f86f68de50182e6b7a630fcc5'}
 
