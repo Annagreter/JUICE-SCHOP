@@ -61,6 +61,18 @@ semgrep:
       - semgrep.json
   allow_failure: true
 
+upload_report:
+  stage: test
+  image: python
+  when: always
+  needs: ["gitleaks", "njsscan","semgrep"]
+  before_script:
+    - pip3 install requests
+  script:
+    - python3 upload-reports.py semgrep.json
+    - python3 upload-reports.py njsscan.sarif
+    - python3 upload-reports.py gitleaks.json
+
 # make_cache:
 #   image: node:18-bullseye
 #   stage: cache
@@ -93,14 +105,18 @@ semgrep:
 #       - .yarn
 #     policy: pull
 
-# gitleaks:
-#   stage: test
-#   image: 
-#     name: zricethezav/gitleaks
-#     entrypoint: [""]
-#   script:
-#     - gitleaks detect --verbose --source . 
-#   allow_failure: true
+gitleaks:
+  stage: test
+  image: 
+    name: zricethezav/gitleaks
+    entrypoint: [""]
+  script:
+    - gitleaks detect --verbose --source .  --report-format json --report-path gitleaks.json
+  artifacts:
+    when: always
+    paths:
+      - gitleaks.json
+  allow_failure: true
 
 # build_image:
 #   stage: build
