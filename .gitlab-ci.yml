@@ -51,7 +51,7 @@ semgrep:
     SEMGREP_RULES: p/javascript
   script:
     - semgrep ci
-  allow_failuer:true
+  allow_failure: true
 
 # make_cache:
 #   image: node:18-bullseye
