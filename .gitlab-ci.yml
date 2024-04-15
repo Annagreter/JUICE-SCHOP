@@ -37,7 +37,7 @@ yarn_test:
 
 gitleaks:
   stage: test
-  images: 
+  image: 
     - name: zricethezav/gitleaks
     - entrypoint: [""]
   script:
