@@ -1,0 +1,11 @@
+stages:
+  - test
+  - build
+
+
+yarn_test:
+  image: node:18-bullseye
+  stage: test
+  script:
+    - yarn install
+    - yarn test
