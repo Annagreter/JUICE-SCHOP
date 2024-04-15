@@ -38,6 +38,7 @@ njsscan:
   image: python
   before_script: 
     - pip3 install njsscan
+    - pip3 freeze
   script:    
     - njsscan --exit-warning  .
   allow_failure: true
