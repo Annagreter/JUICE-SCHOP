@@ -29,7 +29,7 @@ files = {
 }
 
 r = requests.get(url, headers=headers, data=data, files=files) # set verify to False if ssl cert is self-signed
-
+print(r)
 if r.status_code == 201:
    print('ok')
 else:
