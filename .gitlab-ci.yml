@@ -3,7 +3,7 @@ stages:
   - test
   - build
 
-make_cache
+make_cache:
   image: node:18-bullseye
   stage: cache
   script:
@@ -48,5 +48,5 @@ build_image:
   before_script:
     - echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
   script:
-    - docker build -t youbaddi/demo-app:juice-shop-1.1
+    - docker build -t youbaddi/demo-app:juice-shop-1.1 .
     - docker push youbaddi/demo-app:juice-shop-1.1
