@@ -8,6 +8,9 @@ variables:
   DOCKER_IMAGE: youbaddi/demo-app
   DOCKER_TAG: :juice-shop-1.1
   DOTNET_IMAGE: "bitnami/dotnet:8.0.4-debian-12-r1"
+  DEVSKIM_DOWNLOAD_URL: "https://github.com/microsoft/DevSkim/releases/download/v1.0.33/DevSkim_CLI_linux_${DEVSKIM_VERSION}.zip"
+
+
 
 scan:
   stage: scan
