@@ -42,6 +42,7 @@ njsscan:
   script:    
     - njsscan --exit-warning  . --sarif -o njsscan.sarif
   artifacts:
+    when: always
     paths:
       - njsscan.sarif
   allow_failure: true
@@ -53,8 +54,9 @@ semgrep:
   variables:
     SEMGREP_RULES: p/javascript
   script:
-    - semgrep ci --json -o semgrep.json
+    - semgrep ci --json --output semgrep.json
   artifacts:
+    when: always
     paths:
       - semgrep.json
   allow_failure: true
