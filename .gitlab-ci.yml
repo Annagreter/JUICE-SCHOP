@@ -11,10 +11,8 @@ variables:
   DEVSKIM_VERSION: "1.0.33"
   DEVSKIM_DOWNLOAD_URL: "https://github.com/microsoft/DevSkim/releases/download/v1.0.33/DevSkim_CLI_linux_${DEVSKIM_VERSION}.zip"
 
-
-
 scan:
-  stage: scan
+  stage: test
   image: $DOTNET_IMAGE
   script:
     # - dotnet restore
@@ -33,6 +31,16 @@ scan:
     paths:
       - devskim_results.json
 
+
+
+njsscan:
+  stage: test
+  image: python
+  before_script: 
+    - pip3 install njsscan
+  script:    
+    - njsscan --exit-warning  .
+  allow_failure: true
 
 # make_cache:
 #   image: node:18-bullseye
