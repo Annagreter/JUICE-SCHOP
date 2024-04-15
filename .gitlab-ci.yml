@@ -43,6 +43,16 @@ njsscan:
     - njsscan --exit-warning  .
   allow_failure: true
 
+
+semgrep:
+  stage: test
+  image: returntocorp/semgrep
+  variables:
+    SEMGREP_RULES: p/javascript
+  script:
+    - semgrep ci
+  allow_failuer:true
+
 # make_cache:
 #   image: node:18-bullseye
 #   stage: cache
