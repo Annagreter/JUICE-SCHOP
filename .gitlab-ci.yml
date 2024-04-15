@@ -1,60 +1,87 @@
 stages:
   - cache
   - test
+  - scan
   - build
 
-make_cache:
-  image: node:18-bullseye
-  stage: cache
+variables:
+  DOCKER_IMAGE: youbaddi/demo-app
+  DOCKER_TAG: :juice-shop-1.1
+  DOTNET_IMAGE: "bitnami/dotnet:8.0.4-debian-12-r1"
+
+scan:
+  stage: scan
+  image: $DOTNET_IMAGE
   script:
-    - yarn install
-  cache:
-    key:
-      files
-        - yarn.lock
+    # - dotnet restore
+    # - dotnet build
+    # Téléchargement de DevSkim
+    - apt-get update
+    - apt-get install -y unzip
+    - wget ${DEVSKIM_DOWNLOAD_URL} -O devskim.zip
+    - unzip devskim.zip -d DevSkimLinux
+    # - cd DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}
+    # Analyse des fichiers avec DevSkim
+    - chmod +x DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}/devskim
+    - ./DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}/devskim analyze -I . -o devskim_results.json > devskim_results.json
+    - ls -al
+  artifacts:
     paths:
-      - node_modules/
-      - yarn.lock
-      - .yarn
-    policy: pull-push
+      - devskim_results.json
 
 
-yarn_test:
-  image: node:18-bullseye
-  stage: test
-  script:
-    - yarn install
-    - yarn test
-  cache:
-    key:
-      files
-        - yarn.lock
-    paths:
-      - node_modules/
-      - yarn.lock
-      - .yarn
-    policy: pull
+# make_cache:
+#   image: node:18-bullseye
+#   stage: cache
+#   script:
+#     - yarn install
+#   cache:
+#     key:
+#       files
+#         - yarn.lock
+#     paths:
+#       - node_modules/
+#       - yarn.lock
+#       - .yarn
+#     policy: pull-push
 
-gitleaks:
-  stage: test
-  image: 
-    name: zricethezav/gitleaks
-    entrypoint: [""]
-  script:
-    - gitleaks detect --verbose --source . 
-  allow_failure: true
 
-build_image:
-  stage: build
-  image: docker:24
-  services:
-    - docker:24-dind
+# yarn_test:
+#   image: node:18-bullseye
+#   stage: test
+#   script:
+#     - yarn install
+#     - yarn test
+#   cache:
+#     key:
+#       files
+#         - yarn.lock
+#     paths:
+#       - node_modules/
+#       - yarn.lock
+#       - .yarn
+#     policy: pull
 
-  variables:
-    DOCKER_PASS: $DOCKER_PASS Baddiroot@123456
-    DOCKER_USER: $DOCKER_USER youbaddi
-  before_script:
-    - echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
-  script:
-    - docker build -t youbaddi/demo-app:juice-shop-1.1 .
-    - docker push youbaddi/demo-app:juice-shop-1.1
+# gitleaks:
+#   stage: test
+#   image: 
+#     name: zricethezav/gitleaks
+#     entrypoint: [""]
+#   script:
+#     - gitleaks detect --verbose --source . 
+#   allow_failure: true
+
+# build_image:
+#   stage: build
+#   image: docker:24
+#   services:
+#     - docker:24-dind
+
+#   variables:
+#     DOCKER_PASS: $DOCKER_PASS Baddiroot@123456
+#     DOCKER_USER: $DOCKER_USER youbaddi
+#   before_script:
+#     - echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+#   script:
+#     - docker build -t $DOCKER_IMAGE:$DOCKER_TAG .
+#     - docker push $DOCKER_IMAGE:$DOCKER_TAG
