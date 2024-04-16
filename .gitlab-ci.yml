@@ -11,6 +11,37 @@ variables:
   DEVSKIM_VERSION: "1.0.33"
   DEVSKIM_DOWNLOAD_URL: "https://github.com/microsoft/DevSkim/releases/download/v1.0.33/DevSkim_CLI_linux_${DEVSKIM_VERSION}.zip"
 
+make_cache:
+  image: node:18-bullseye
+  stage: cache
+  script:
+    - yarn install
+  cache:
+    key:
+      files
+        - yarn.lock
+    paths:
+      - node_modules/
+      - yarn.lock
+      - .yarn
+    policy: pull-push
+
+yarn_test:
+  image: node:18-bullseye
+  stage: test
+  script:
+    - yarn install
+    - yarn test
+  cache:
+    key:
+      files
+        - yarn.lock
+    paths:
+      - node_modules/
+      - yarn.lock
+      - .yarn
+    policy: pull
+
 scan:
   stage: test
   image: $DOTNET_IMAGE
@@ -61,6 +92,29 @@ semgrep:
       - semgrep.json
   allow_failure: true
 
+retire:
+    image: node:18-bullseye
+  stage: test
+  before_script:
+    - npm install -g retire
+  script:
+    - retire --path . --outputformat json --outputpath retire.json
+  cache:
+    key:
+      files
+        - yarn.lock
+    paths:
+      - node_modules/
+      - yarn.lock
+      - .yarn
+    policy: pull 
+  artifacts:
+    when: always
+    paths:
+      - retire.json
+  allow_failure: true
+
+
 upload_report:
   stage: test
   image: python
@@ -73,37 +127,10 @@ upload_report:
     - python3 upload-reports.py njsscan.sarif
     - python3 upload-reports.py gitleaks.json
 
-# make_cache:
-#   image: node:18-bullseye
-#   stage: cache
-#   script:
-#     - yarn install
-#   cache:
-#     key:
-#       files
-#         - yarn.lock
-#     paths:
-#       - node_modules/
-#       - yarn.lock
-#       - .yarn
-#     policy: pull-push
 
 
-# yarn_test:
-#   image: node:18-bullseye
-#   stage: test
-#   script:
-#     - yarn install
-#     - yarn test
-#   cache:
-#     key:
-#       files
-#         - yarn.lock
-#     paths:
-#       - node_modules/
-#       - yarn.lock
-#       - .yarn
-#     policy: pull
+
+
 
 gitleaks:
   stage: test
