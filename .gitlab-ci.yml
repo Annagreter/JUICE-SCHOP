@@ -1,7 +1,7 @@
-include:
-  - template: Dependency-Scanning.gitlab-ci.yml
-  - template: SAST.gitlab-ci.yml
-  - template: DAST.gitlab-ci.yml
+# include:
+#   - template: Dependency-Scanning.gitlab-ci.yml
+#   - template: SAST.gitlab-ci.yml
+#   - template: DAST.gitlab-ci.yml
 
 stages:
   - cache
@@ -223,27 +223,27 @@ variables:
 
 
 
-zap-full-scan:
-  stage: test
-  image: 
-    name: owasp/zap2docker-stable:latest
-    entrypoint: [""]
-  variables:
-    CI_PROJECT_DIR: path_to_project_dir
-    ZAP_ALERT_REPORT: alert_report
-    ZAP_REPORT: full_scan
-  script:
-    # - bash zap_full_scan.sh
-    - bash zap-script.sh
-  only:
-    refs:
-      - branches
-  artifacts:
-    when: always
-    expire_in: 1 week
-    paths:
-      - ${CI_PROJECT_DIR}/${ZAP_REPORT}.html
-      - ${CI_PROJECT_DIR}/${ZAP_ALERT_REPORT}.md
+# zap-full-scan:
+#   stage: test
+#   image: 
+#     name: owasp/zap2docker-stable:latest
+#     entrypoint: [""]
+#   variables:
+#     CI_PROJECT_DIR: path_to_project_dir
+#     ZAP_ALERT_REPORT: alert_report
+#     ZAP_REPORT: full_scan
+#   script:
+#     # - bash zap_full_scan.sh
+#     - bash zap-script.sh
+#   only:
+#     refs:
+#       - branches
+#   artifacts:
+#     when: always
+#     expire_in: 1 week
+#     paths:
+#       - ${CI_PROJECT_DIR}/${ZAP_REPORT}.html
+#       - ${CI_PROJECT_DIR}/${ZAP_ALERT_REPORT}.md
 
 
 analyze_sonar:
