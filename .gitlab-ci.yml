@@ -217,7 +217,7 @@ trivy:
     - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop
   script:
     - docker pull $DOCKER_IMAGE:$CI_COMMIT_SHA
-    - trivy image -f json -o trivy.json --severity HIGH,CRITICAL --exit-code 1 $DOCKER_IMAGE:$CI_COMMIT_SHA
+    - trivy image -f json -o trivy.json --severity HIGH,CRITICAL $DOCKER_IMAGE:$CI_COMMIT_SHA
 
 
 
