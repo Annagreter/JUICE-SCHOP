@@ -3,7 +3,6 @@ stages:
   - test
   - scan
   - build
-  - analyze
 
 variables:
   DOCKER_IMAGE: youbaddi/demo-app
@@ -12,67 +11,67 @@ variables:
   DEVSKIM_VERSION: "1.0.33"
   DEVSKIM_DOWNLOAD_URL: "https://github.com/microsoft/DevSkim/releases/download/v1.0.33/DevSkim_CLI_linux_${DEVSKIM_VERSION}.zip"
 
-# scan:
-#   stage: test
-#   image: $DOTNET_IMAGE
-#   script:
-#     # - dotnet restore
-#     # - dotnet build
-#     # Téléchargement de DevSkim
-#     - apt-get update
-#     - apt-get install -y unzip
-#     - wget ${DEVSKIM_DOWNLOAD_URL} -O devskim.zip
-#     - unzip devskim.zip -d DevSkimLinux
-#     # - cd DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}
-#     # Analyse des fichiers avec DevSkim
-#     - chmod +x DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}/devskim
-#     - ./DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}/devskim analyze -I . -o devskim_results.json > devskim_results.json
-#     - ls -al
-#   artifacts:
-#     paths:
-#       - devskim_results.json
+scan:
+  stage: test
+  image: $DOTNET_IMAGE
+  script:
+    # - dotnet restore
+    # - dotnet build
+    # Téléchargement de DevSkim
+    - apt-get update
+    - apt-get install -y unzip
+    - wget ${DEVSKIM_DOWNLOAD_URL} -O devskim.zip
+    - unzip devskim.zip -d DevSkimLinux
+    # - cd DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}
+    # Analyse des fichiers avec DevSkim
+    - chmod +x DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}/devskim
+    - ./DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}/devskim analyze -I . -o devskim_results.json > devskim_results.json
+    - ls -al
+  artifacts:
+    paths:
+      - devskim_results.json
 
 
 
-# njsscan:
-#   stage: test
-#   image: python
-#   before_script: 
-#     - pip3 install njsscan
-#     - pip3 freeze
-#   script:    
-#     - njsscan --exit-warning  . --sarif -o njsscan.sarif
-#   artifacts:
-#     when: always
-#     paths:
-#       - njsscan.sarif
-#   allow_failure: true
+njsscan:
+  stage: test
+  image: python
+  before_script: 
+    - pip3 install njsscan
+    - pip3 freeze
+  script:    
+    - njsscan --exit-warning  . --sarif -o njsscan.sarif
+  artifacts:
+    when: always
+    paths:
+      - njsscan.sarif
+  allow_failure: true
 
 
-# semgrep:
-#   stage: test
-#   image: returntocorp/semgrep
-#   variables:
-#     SEMGREP_RULES: p/javascript
-#   script:
-#     - semgrep ci --json --output semgrep.json
-#   artifacts:
-#     when: always
-#     paths:
-#       - semgrep.json
-#   allow_failure: true
+semgrep:
+  stage: test
+  image: returntocorp/semgrep
+  variables:
+    SEMGREP_RULES: p/javascript
+  script:
+    - semgrep ci --json --output semgrep.json
+  artifacts:
+    when: always
+    paths:
+      - semgrep.json
+  allow_failure: true
 
-# upload_report:
-#   stage: test
-#   image: python
-#   when: always
-#   needs: ["gitleaks", "njsscan","semgrep"]
-#   before_script:
-#     - pip3 install requests
-#   script:
-#     - python3 upload-reports.py semgrep.json
-#     - python3 upload-reports.py njsscan.sarif
-#     - python3 upload-reports.py gitleaks.json
+upload_report:
+  stage: test
+  image: python
+  when: always
+  needs: ["gitleaks", "njsscan","semgrep"]
+  before_script:
+    - pip3 install requests
+  script:
+    - python3 upload-reports.py semgrep.json
+    - python3 upload-reports.py njsscan.sarif
+    - python3 upload-reports.py gitleaks.json
 
 # make_cache:
 #   image: node:18-bullseye
@@ -106,18 +105,18 @@ variables:
 #       - .yarn
 #     policy: pull
 
-# gitleaks:
-#   stage: test
-#   image: 
-#     name: zricethezav/gitleaks
-#     entrypoint: [""]
-#   script:
-#     - gitleaks detect --verbose --source .  --report-format json --report-path gitleaks.json
-#   artifacts:
-#     when: always
-#     paths:
-#       - gitleaks.json
-#   allow_failure: true
+gitleaks:
+  stage: test
+  image: 
+    name: zricethezav/gitleaks
+    entrypoint: [""]
+  script:
+    - gitleaks detect --verbose --source .  --report-format json --report-path gitleaks.json
+  artifacts:
+    when: always
+    paths:
+      - gitleaks.json
+  allow_failure: true
 
 # build_image:
 #   stage: build
@@ -133,27 +132,3 @@ variables:
 #   script:
 #     - docker build -t $DOCKER_IMAGE:$DOCKER_TAG .
 #     - docker push $DOCKER_IMAGE:$DOCKER_TAG
-
-analyze_sonar:
-  stage: analyze
-  image:
-    name: sonarsource/sonar-scanner-cli
-    entrypoint: [""]
-  variables:
-    # Defines the location of the analysis task cache
-    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
-    # Shallow cloning needs to be disabled.
-    # See https://docs.sonarqube.org/latest/analysis/gitlab-cicd/.
-    GIT_DEPTH: 0
-  cache:
-    key: "${CI_JOB_NAME}"
-    paths:
-      - .sonar/cache
-  script:
-    - sonar-scanner -X
-  # rules:
-  #   # SonarQube CommunityEdition only supports analyzing a single branch.
-  #   # So only run on master.
-  #   - if: '$CI_COMMIT_BRANCH == "master"'
-  #     when: on_success
-  #   - when: never
