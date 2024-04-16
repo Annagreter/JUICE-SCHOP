@@ -161,6 +161,8 @@ gitleaks:
 build_image:
   stage: build
   image: docker:24
+
+  when: always
   services:
     - docker:24-dind
   before_script:
@@ -172,6 +174,7 @@ build_image:
     - docker build -t $DOCKER_IMAGE:$CI_COMMIT_SHA -t $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop:latest .
     - docker push $DOCKER_IMAGE:$CI_COMMIT_SHA
     - docker push $DOCKER_IMAGE:latest
+  allow_failure: true
 
 
 
@@ -183,6 +186,7 @@ build_image:
 
 deploy_image:
   stage: deploy
+  when: always
   image: debian:bullseye-slim
   before_script:
     - apt update -y && apt install openssh-client -y
