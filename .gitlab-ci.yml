@@ -1,7 +1,7 @@
 include:
   - template: Dependency-Scanning.gitlab-ci.yml
   - template: SAST.gitlab-ci.yml
-  # - template: DAST-Default-Branch-Deploy.gitlab-ci.yml
+  - template: DAST.gitlab-ci.yml
 
 stages:
   - cache
@@ -9,7 +9,7 @@ stages:
   - scan
   - build
   - deploy
-  - deploy.post
+  - dast
 
 variables:
   AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
