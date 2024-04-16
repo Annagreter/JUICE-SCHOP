@@ -158,66 +158,66 @@ variables:
 #       - gitleaks.json
 #   allow_failure: true
 
-build_image:
-  stage: build
-  image: docker:24
+# build_image:
+#   stage: build
+#   image: docker:24
 
-  when: always
-  services:
-    - docker:24-dind
-  before_script:
-    - apk --no-cache add curl python3 py3-pip
-    - rm /usr/lib/python3.*/EXTERNALLY-MANAGED
-    - pip3 install --no-cache-dir awscli
-    - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop
-  script:
-    - docker build -t $DOCKER_IMAGE:$CI_COMMIT_SHA -t $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop:latest .
-    - docker push $DOCKER_IMAGE:$CI_COMMIT_SHA
-    - docker push $DOCKER_IMAGE:latest
-  allow_failure: true
+#   when: always
+#   services:
+#     - docker:24-dind
+#   before_script:
+#     - apk --no-cache add curl python3 py3-pip
+#     - rm /usr/lib/python3.*/EXTERNALLY-MANAGED
+#     - pip3 install --no-cache-dir awscli
+#     - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop
+#   script:
+#     - docker build -t $DOCKER_IMAGE:$CI_COMMIT_SHA -t $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop:latest .
+#     - docker push $DOCKER_IMAGE:$CI_COMMIT_SHA
+#     - docker push $DOCKER_IMAGE:latest
+#   allow_failure: true
 
 
+
+# # deploy_image:
+# # stage: deploy
+# #   image: debian:bullseye-slim
+# #   script:
+# #     -ssh $USERNAME@$SERVER_IP "docker run -d --name juice-shop -p 3000:300 $IMAGE_NAME:latest"
 
 # deploy_image:
-# stage: deploy
+#   stage: deploy
+#   when: always
 #   image: debian:bullseye-slim
+#   before_script:
+#     - apt update -y && apt install openssh-client -y
+#     - eval $(ssh-agent -s)
+#     - chmod 400 "$SSH_PRIVATE_KEY"
+#     - ssh-add "$SSH_PRIVATE_KEY"
+#     - mkdir -p ~/.ssh
+#     - chmod 700 ~/.ssh
 #   script:
-#     -ssh $USERNAME@$SERVER_IP "docker run -d --name juice-shop -p 3000:300 $IMAGE_NAME:latest"
-
-deploy_image:
-  stage: deploy
-  when: always
-  image: debian:bullseye-slim
-  before_script:
-    - apt update -y && apt install openssh-client -y
-    - eval $(ssh-agent -s)
-    - chmod 400 "$SSH_PRIVATE_KEY"
-    - ssh-add "$SSH_PRIVATE_KEY"
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-  script:
-    - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker pull $DOCKER_IMAGE:latest"
-    - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker stop juice-shop || true && docker rm juice-shop || true"
-    - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker run -d --name juice-shop -p 3000:3000 $DOCKER_IMAGE:latest"
+#     - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker pull $DOCKER_IMAGE:latest"
+#     - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker stop juice-shop || true && docker rm juice-shop || true"
+#     - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker run -d --name juice-shop -p 3000:3000 $DOCKER_IMAGE:latest"
 
 
 
 
-trivy:
-  stage: build
-  needs: ["build_image"]
-  image: docker:24
-  services:
-    - docker:24-dind
-  before_script:
-    - apk --no-cache add curl python3 py3-pip
-    - rm /usr/lib/python3.*/EXTERNALLY-MANAGED
-    - pip3 install --no-cache-dir awscli
-    - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
-    - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop
-  script:
-    - docker pull $DOCKER_IMAGE:$CI_COMMIT_SHA
-    - trivy image -f json -o trivy.json --severity HIGH,CRITICAL $DOCKER_IMAGE:$CI_COMMIT_SHA
+# trivy:
+#   stage: build
+#   needs: ["build_image"]
+#   image: docker:24
+#   services:
+#     - docker:24-dind
+#   before_script:
+#     - apk --no-cache add curl python3 py3-pip
+#     - rm /usr/lib/python3.*/EXTERNALLY-MANAGED
+#     - pip3 install --no-cache-dir awscli
+#     - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+#     - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop
+#   script:
+#     - docker pull $DOCKER_IMAGE:$CI_COMMIT_SHA
+#     - trivy image -f json -o trivy.json --severity HIGH,CRITICAL $DOCKER_IMAGE:$CI_COMMIT_SHA
 
 
 
@@ -232,7 +232,8 @@ zap-full-scan:
     ZAP_ALERT_REPORT: alert_report
     ZAP_REPORT: full_scan
   script:
-    - bash zap_full_scan.sh
+    # - bash zap_full_scan.sh
+    - bash zap-script.sh
   only:
     refs:
       - branches
