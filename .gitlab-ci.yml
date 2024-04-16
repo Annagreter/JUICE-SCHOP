@@ -5,6 +5,10 @@ stages:
   - build
   - deploy
 
+include:
+  - template: Dependency-Scanning.gitlab-ci.yml
+  - template: SAST.gitlab-ci.yml
+
 variables:
   DOCKER_IMAGE: youbaddi/demo-app
   DOCKER_TAG: :juice-shop-1.1
@@ -179,7 +183,7 @@ build_image:
 
 trivy:
   stage: build
-  needs: ["build-image"]
+  needs: ["build_image"]
   image: docker:24
   services:
     - docker:24-dind
