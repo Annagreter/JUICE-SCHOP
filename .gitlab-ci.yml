@@ -93,7 +93,7 @@ semgrep:
   allow_failure: true
 
 retire:
-    image: node:18-bullseye
+  image: node:18-bullseye
   stage: test
   before_script:
     - npm install -g retire
