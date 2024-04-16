@@ -151,7 +151,6 @@ build_image:
   image: docker:24
   services:
     - docker:24-dind
-
   variables:
     AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
     AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
@@ -183,7 +182,7 @@ trivy:
   needs: ["build-image"]
   image: docker:24
   services:
-    docker:24-dind
+    - docker:24-dind
   before_script:
     - apk --no-cache add curl python3 py3-pip
     - rm /usr/lib/python3.*/EXTERNALLY-MANAGED
