@@ -3,6 +3,7 @@ stages:
   - test
   - scan
   - build
+  - deploy
 
 variables:
   DOCKER_IMAGE: youbaddi/demo-app
@@ -158,7 +159,7 @@ build_image:
     AWS_ACCOUNT_ID: $AWS_ACCOUNT_ID
   before_script:
     - apk --no-cache add curl python3 py3-pip
-    - rm /usr/lib/python3.*/EXTERNALY-MANAGED
+    - rm /usr/lib/python3.*/EXTERNALLY-MANAGED
     - pip3 install --no-cache-dir awscli
     - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop
   script:
@@ -168,4 +169,27 @@ build_image:
 
 
 
+# deploy_image:
+# stage: deploy
+#   image: debian:bullseye-slim
+#   script:
+#     -ssh $USERNAME@$SERVER_IP "docker run -d --name juice-shop -p 3000:300 $IMAGE_NAME:latest"
 
+
+
+
+trivy:
+  stage: build
+  needs: ["build-image"]
+  image: docker:24
+  services:
+    docker:24-dind
+  before_script:
+    - apk --no-cache add curl python3 py3-pip
+    - rm /usr/lib/python3.*/EXTERNALLY-MANAGED
+    - pip3 install --no-cache-dir awscli
+    - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+    - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop
+  script:
+    - docker pull $IMAGE_NAME:$CI_COMMIT_SHA
+    - trivy image -f json -o trivy.json --severity HIGH,CRITICAL --exit-code 1 $IMAGE_NAME:$CI_COMMIT_SHA
