@@ -1,7 +1,7 @@
 include:
   - template: Dependency-Scanning.gitlab-ci.yml
   - template: SAST.gitlab-ci.yml
-  - template: DAST-Default-Branch-Deploy.gitlab-ci.yml
+  # - template: DAST-Default-Branch-Deploy.gitlab-ci.yml
 
 stages:
   - cache
@@ -12,7 +12,13 @@ stages:
   - deploy.post
 
 variables:
-  DOCKER_IMAGE: youbaddi/demo-app
+  AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+  AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+  AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+  AWS_ACCOUNT_ID: $AWS_ACCOUNT_ID
+  DOCKER_IMAGE: $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop
+  SERVER_IP: 18.191.138.193
+  SERVEr_USER: ubuntu
   DOCKER_TAG: :juice-shop-1.1
   DOTNET_IMAGE: "bitnami/dotnet:8.0.4-debian-12-r1"
   DEVSKIM_VERSION: "1.0.33"
@@ -157,18 +163,13 @@ build_image:
   image: docker:24
   services:
     - docker:24-dind
-  variables:
-    AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
-    AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
-    AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
-    AWS_ACCOUNT_ID: $AWS_ACCOUNT_ID
   before_script:
     - apk --no-cache add curl python3 py3-pip
     - rm /usr/lib/python3.*/EXTERNALLY-MANAGED
     - pip3 install --no-cache-dir awscli
     - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop
   script:
-    - docker build -t $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop:$CI_COMMIT_SHA -t $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop:latest .
+    - docker build -t $DOCKER_NAME:$CI_COMMIT_SHA -t $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop:latest .
     - docker push $DOCKER_IMAGE:$CI_COMMIT_SHA
     - docker push $DOCKER_IMAGE:latest
 
