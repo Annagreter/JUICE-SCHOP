@@ -13,7 +13,7 @@ elif file_name == 'semgrep.json':
 
 
 headers = {
-    'Authorization': 'Token 7592d4075cedb68f86f68de50182e6b7a630fcc5'
+    'Authorization': 'Token 548afd6fab3bea9794a41b31da0e9404f733e222'
 }
 
 url = 'https://demo.defectdojo.org/api/v2/import-scan/'
@@ -23,7 +23,7 @@ data = {
     'verified': True,
     'scan_type': scan_type,
     'minimum_severity': 'Low',
-    'engagement': 32
+    'engagement': 15
 }
 
 files = {
