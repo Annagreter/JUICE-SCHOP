@@ -25,225 +25,225 @@ variables:
   DEVSKIM_VERSION: "1.0.33"
   DEVSKIM_DOWNLOAD_URL: "https://github.com/microsoft/DevSkim/releases/download/v1.0.33/DevSkim_CLI_linux_${DEVSKIM_VERSION}.zip"
 
-# make_cache:
-#   image: node:18-bullseye
-#   stage: cache
-#   script:
-#     - yarn install
-#   cache:
-#     key:
-#       files
-#         - yarn.lock
-#     paths:
-#       - node_modules/
-#       - yarn.lock
-#       - .yarn
-#     policy: pull-push
+make_cache:
+  image: node:18-bullseye
+  stage: cache
+  script:
+    - yarn install
+  cache:
+    key:
+      files
+        - yarn.lock
+    paths:
+      - node_modules/
+      - yarn.lock
+      - .yarn
+    policy: pull-push
 
-# yarn_test:
-#   image: node:18-bullseye
-#   stage: test
-#   script:
-#     - yarn install
-#     - yarn test
-#   cache:
-#     key:
-#       files
-#         - yarn.lock
-#     paths:
-#       - node_modules/
-#       - yarn.lock
-#       - .yarn
-#     policy: pull
+yarn_test:
+  image: node:18-bullseye
+  stage: test
+  script:
+    - yarn install
+    - yarn test
+  cache:
+    key:
+      files
+        - yarn.lock
+    paths:
+      - node_modules/
+      - yarn.lock
+      - .yarn
+    policy: pull
 
-# scan:
-#   stage: test
-#   image: $DOTNET_IMAGE
-#   script:
-#     # - dotnet restore
-#     # - dotnet build
-#     # Téléchargement de DevSkim
-#     - apt-get update
-#     - apt-get install -y unzip
-#     - wget ${DEVSKIM_DOWNLOAD_URL} -O devskim.zip
-#     - unzip devskim.zip -d DevSkimLinux
-#     # - cd DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}
-#     # Analyse des fichiers avec DevSkim
-#     - chmod +x DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}/devskim
-#     - ./DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}/devskim analyze -I . -o devskim_results.json > devskim_results.json
-#     - ls -al
-#   artifacts:
-#     paths:
-#       - devskim_results.json
-
-
-
-# njsscan:
-#   stage: test
-#   image: python
-#   before_script: 
-#     - pip3 install njsscan
-#     - pip3 freeze
-#   script:    
-#     - njsscan --exit-warning  . --sarif -o njsscan.sarif
-#   artifacts:
-#     when: always
-#     paths:
-#       - njsscan.sarif
-#   allow_failure: true
+scan:
+  stage: test
+  image: $DOTNET_IMAGE
+  script:
+    # - dotnet restore
+    # - dotnet build
+    # Téléchargement de DevSkim
+    - apt-get update
+    - apt-get install -y unzip
+    - wget ${DEVSKIM_DOWNLOAD_URL} -O devskim.zip
+    - unzip devskim.zip -d DevSkimLinux
+    # - cd DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}
+    # Analyse des fichiers avec DevSkim
+    - chmod +x DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}/devskim
+    - ./DevSkimLinux/DevSkim_CLI_linux_${DEVSKIM_VERSION}/devskim analyze -I . -o devskim_results.json > devskim_results.json
+    - ls -al
+  artifacts:
+    paths:
+      - devskim_results.json
 
 
-# semgrep:
-#   stage: test
-#   image: returntocorp/semgrep
-#   variables:
-#     SEMGREP_RULES: p/javascript
-#   script:
-#     - semgrep ci --json --output semgrep.json
-#   artifacts:
-#     when: always
-#     paths:
-#       - semgrep.json
-#   allow_failure: true
 
-# retire:
-#   image: node:18-bullseye
-#   stage: test
-#   before_script:
-#     - npm install -g retire
-#   script:
-#     - retire --path . --outputformat json --outputpath retire.json
-#   cache:
-#     key:
-#       files
-#         - yarn.lock
-#     paths:
-#       - node_modules/
-#       - yarn.lock
-#       - .yarn
-#     policy: pull 
-#   artifacts:
-#     when: always
-#     paths:
-#       - retire.json
-#   allow_failure: true
+njsscan:
+  stage: test
+  image: python
+  before_script: 
+    - pip3 install njsscan
+    - pip3 freeze
+  script:    
+    - njsscan --exit-warning  . --sarif -o njsscan.sarif
+  artifacts:
+    when: always
+    paths:
+      - njsscan.sarif
+  allow_failure: true
 
 
-# upload_report:
-#   stage: test
-#   image: python
-#   when: always
-#   needs: ["gitleaks", "njsscan","semgrep"]
-#   before_script:
-#     - pip3 install requests
-#   script:
-#     - python3 upload-reports.py semgrep.json
-#     - python3 upload-reports.py njsscan.sarif
-#     - python3 upload-reports.py gitleaks.json
+semgrep:
+  stage: test
+  image: returntocorp/semgrep
+  variables:
+    SEMGREP_RULES: p/javascript
+  script:
+    - semgrep ci --json --output semgrep.json
+  artifacts:
+    when: always
+    paths:
+      - semgrep.json
+  allow_failure: true
+
+retire:
+  image: node:18-bullseye
+  stage: test
+  before_script:
+    - npm install -g retire
+  script:
+    - retire --path . --outputformat json --outputpath retire.json
+  cache:
+    key:
+      files
+        - yarn.lock
+    paths:
+      - node_modules/
+      - yarn.lock
+      - .yarn
+    policy: pull 
+  artifacts:
+    when: always
+    paths:
+      - retire.json
+  allow_failure: true
 
 
+upload_report:
+  stage: test
+  image: python
+  when: always
+  needs: ["gitleaks", "njsscan","semgrep"]
+  before_script:
+    - pip3 install requests
+  script:
+    - python3 upload-reports.py semgrep.json
+    - python3 upload-reports.py njsscan.sarif
+    - python3 upload-reports.py gitleaks.json
 
 
 
 
-# gitleaks:
-#   stage: test
-#   image: 
-#     name: zricethezav/gitleaks
-#     entrypoint: [""]
-#   script:
-#     - gitleaks detect --verbose --source .  --report-format json --report-path gitleaks.json
-#   artifacts:
-#     when: always
-#     paths:
-#       - gitleaks.json
-#   allow_failure: true
-
-# build_image:
-#   stage: build
-#   image: docker:24
-
-#   when: always
-#   services:
-#     - docker:24-dind
-#   before_script:
-#     - apk --no-cache add curl python3 py3-pip
-#     - rm /usr/lib/python3.*/EXTERNALLY-MANAGED
-#     - pip3 install --no-cache-dir awscli
-#     - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop
-#   script:
-#     - docker build -t $DOCKER_IMAGE:$CI_COMMIT_SHA -t $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop:latest .
-#     - docker push $DOCKER_IMAGE:$CI_COMMIT_SHA
-#     - docker push $DOCKER_IMAGE:latest
-#   allow_failure: true
 
 
+gitleaks:
+  stage: test
+  image: 
+    name: zricethezav/gitleaks
+    entrypoint: [""]
+  script:
+    - gitleaks detect --verbose --source .  --report-format json --report-path gitleaks.json
+  artifacts:
+    when: always
+    paths:
+      - gitleaks.json
+  allow_failure: true
 
-# # deploy_image:
-# # stage: deploy
-# #   image: debian:bullseye-slim
-# #   script:
-# #     -ssh $USERNAME@$SERVER_IP "docker run -d --name juice-shop -p 3000:300 $IMAGE_NAME:latest"
+build_image:
+  stage: build
+  image: docker:24
+
+  when: always
+  services:
+    - docker:24-dind
+  before_script:
+    - apk --no-cache add curl python3 py3-pip
+    - rm /usr/lib/python3.*/EXTERNALLY-MANAGED
+    - pip3 install --no-cache-dir awscli
+    - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop
+  script:
+    - docker build -t $DOCKER_IMAGE:$CI_COMMIT_SHA -t $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop:latest .
+    - docker push $DOCKER_IMAGE:$CI_COMMIT_SHA
+    - docker push $DOCKER_IMAGE:latest
+  allow_failure: true
+
+
 
 # deploy_image:
-#   stage: deploy
-#   when: always
+# stage: deploy
 #   image: debian:bullseye-slim
-#   before_script:
-#     - apt update -y && apt install openssh-client -y
-#     - eval $(ssh-agent -s)
-#     - chmod 400 "$SSH_PRIVATE_KEY"
-#     - ssh-add "$SSH_PRIVATE_KEY"
-#     - mkdir -p ~/.ssh
-#     - chmod 700 ~/.ssh
 #   script:
-#     - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker pull $DOCKER_IMAGE:latest"
-#     - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker stop juice-shop || true && docker rm juice-shop || true"
-#     - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker run -d --name juice-shop -p 3000:3000 $DOCKER_IMAGE:latest"
+#     -ssh $USERNAME@$SERVER_IP "docker run -d --name juice-shop -p 3000:300 $IMAGE_NAME:latest"
+
+deploy_image:
+  stage: deploy
+  when: always
+  image: debian:bullseye-slim
+  before_script:
+    - apt update -y && apt install openssh-client -y
+    - eval $(ssh-agent -s)
+    - chmod 400 "$SSH_PRIVATE_KEY"
+    - ssh-add "$SSH_PRIVATE_KEY"
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+  script:
+    - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker pull $DOCKER_IMAGE:latest"
+    - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker stop juice-shop || true && docker rm juice-shop || true"
+    - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker run -d --name juice-shop -p 3000:3000 $DOCKER_IMAGE:latest"
 
 
 
 
-# trivy:
-#   stage: build
-#   needs: ["build_image"]
-#   image: docker:24
-#   services:
-#     - docker:24-dind
-#   before_script:
-#     - apk --no-cache add curl python3 py3-pip
-#     - rm /usr/lib/python3.*/EXTERNALLY-MANAGED
-#     - pip3 install --no-cache-dir awscli
-#     - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
-#     - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop
-#   script:
-#     - docker pull $DOCKER_IMAGE:$CI_COMMIT_SHA
-#     - trivy image -f json -o trivy.json --severity HIGH,CRITICAL $DOCKER_IMAGE:$CI_COMMIT_SHA
+trivy:
+  stage: build
+  needs: ["build_image"]
+  image: docker:24
+  services:
+    - docker:24-dind
+  before_script:
+    - apk --no-cache add curl python3 py3-pip
+    - rm /usr/lib/python3.*/EXTERNALLY-MANAGED
+    - pip3 install --no-cache-dir awscli
+    - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+    - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/juiice-shop
+  script:
+    - docker pull $DOCKER_IMAGE:$CI_COMMIT_SHA
+    - trivy image -f json -o trivy.json --severity HIGH,CRITICAL $DOCKER_IMAGE:$CI_COMMIT_SHA
 
 
 
 
-# zap-full-scan:
-#   stage: test
-#   image: 
-#     name: owasp/zap2docker-stable:latest
-#     entrypoint: [""]
-#   variables:
-#     CI_PROJECT_DIR: path_to_project_dir
-#     ZAP_ALERT_REPORT: alert_report
-#     ZAP_REPORT: full_scan
-#   script:
-#     # - bash zap_full_scan.sh
-#     - bash zap-script.sh
-#   only:
-#     refs:
-#       - branches
-#   artifacts:
-#     when: always
-#     expire_in: 1 week
-#     paths:
-#       - ${CI_PROJECT_DIR}/${ZAP_REPORT}.html
-#       - ${CI_PROJECT_DIR}/${ZAP_ALERT_REPORT}.md
+zap-full-scan:
+  stage: test
+  image: 
+    name: owasp/zap2docker-stable:latest
+    entrypoint: [""]
+  variables:
+    CI_PROJECT_DIR: path_to_project_dir
+    ZAP_ALERT_REPORT: alert_report
+    ZAP_REPORT: full_scan
+  script:
+    # - bash zap_full_scan.sh
+    - bash zap-script.sh
+  only:
+    refs:
+      - branches
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - ${CI_PROJECT_DIR}/${ZAP_REPORT}.html
+      - ${CI_PROJECT_DIR}/${ZAP_ALERT_REPORT}.md
 
 
 analyze_sonar:
