@@ -179,11 +179,11 @@ build_image:
 
 
 
-# deploy_image:
-# stage: deploy
-#   image: debian:bullseye-slim
-#   script:
-#     -ssh $USERNAME@$SERVER_IP "docker run -d --name juice-shop -p 3000:300 $IMAGE_NAME:latest"
+deploy_image:
+  stage: deploy
+  image: debian:bullseye-slim
+  script:
+    -ssh $USERNAME@$SERVER_IP "docker run -d --name juice-shop -p 3000:300 $IMAGE_NAME:latest"
 
 deploy_image:
   stage: deploy
